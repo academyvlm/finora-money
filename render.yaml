@@ -1,0 +1,23 @@
+# Render Blueprint: free demo deployment (https://render.com/docs/blueprint-spec).
+# Free instances sleep after 15 minutes idle and their disk is wiped on every restart or deploy,
+# so the SQLite data (customers, applications, admin settings) does NOT persist. Demo use only.
+services:
+  - type: web
+    name: finora-money
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DEMO_MODE
+        value: "1"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

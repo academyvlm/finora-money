@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Personal Loan | CrediSetu</title>
+  <meta name="description" content="Check your personal loan eligibility in minutes. Loans from RBI-registered partner lenders.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#"><span class="logo-mark">₹</span><span data-k="brand">CrediSetu</span></a>
+    <nav class="links">
+      <a href="#how">How it works</a>
+      <a href="#emi">EMI Calculator</a>
+      <a href="#faq">FAQs</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="btn btn-sm" href="#apply">Apply Now</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="pill">Personal Loan</span>
+      <h1>Money when you need it, <em>on terms you understand.</em></h1>
+      <p class="lead">Compare offers from RBI-registered lenders. Minimal documents, clear charges, funds straight to your bank account.</p>
+      <ul class="ticks">
+        <li>Eligibility check in minutes</li>
+        <li>Only basic KYC paperwork</li>
+        <li>Repay over <span data-k="minTenure"></span>–<span data-k="maxTenure"></span> months</li>
+      </ul>
+      <div class="nofee">
+        <strong>We never ask for money before your loan is disbursed.</strong>
+        No "processing", "file" or "insurance" charges by UPI or link. Any fee is deducted from the loan amount by the lender.
+      </div>
+    </div>
+
+    <form id="apply" class="card form" novalidate>
+      <h2>Check your eligibility</h2>
+      <p class="muted">Free, and it does not affect your credit score.</p>
+      <label>Full name<input name="name" required autocomplete="name" placeholder="As per PAN"></label>
+      <label>Mobile number
+        <div class="phone"><span>+91</span><input name="phone" required inputmode="numeric" maxlength="10" placeholder="10-digit mobile"></div>
+      </label>
+      <div class="row2">
+        <label>City<input name="city" required placeholder="e.g. Ahmedabad"></label>
+        <label>Monthly income
+          <select name="income" required>
+            <option value="">Select</option>
+            <option>Below ₹15,000</option><option>₹15,000 – ₹25,000</option>
+            <option>₹25,000 – ₹50,000</option><option>₹50,000 – ₹1,00,000</option>
+            <option>Above ₹1,00,000</option>
+          </select>
+        </label>
+      </div>
+      <div class="row2">
+        <label>Employment
+          <select name="employment" required>
+            <option value="">Select</option><option>Salaried</option><option>Self-employed</option><option>Business owner</option>
+          </select>
+        </label>
+        <label>Loan needed<input name="amount" required inputmode="numeric" placeholder="₹"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="consent" required>
+        <span>I agree to be contacted by <span data-k="brand"></span> and its partner lenders by call, SMS or WhatsApp about my loan request, and I accept the <a href="#legal">Terms & Privacy Policy</a>.</span></label>
+      <button class="btn btn-block" type="submit">Check Eligibility →</button>
+      <p class="err" id="err"></p>
+      <p class="tiny">🔒 Your details are shared only with the lenders listed below.</p>
+    </form>
+  </div>
+</section>
+
+<section class="strip">
+  <div class="wrap strip-in">
+    <div><b data-k="amountRange"></b><span>Loan amount</span></div>
+    <div><b data-k="rateRange"></b><span>Interest rate (p.a.)</span></div>
+    <div><b data-k="tenureRange"></b><span>Tenure</span></div>
+    <div><b>100% online</b><span>Application & KYC</span></div>
+  </div>
+</section>
+
+<section id="how" class="sec">
+  <div class="wrap">
+    <h2 class="h2">How it works</h2>
+    <div class="steps">
+      <div class="step"><i>1</i><h3>Share basic details</h3><p>Name, mobile and income. Takes under a minute.</p></div>
+      <div class="step"><i>2</i><h3>Talk to our advisor</h3><p>We match you with a partner lender that fits your profile.</p></div>
+      <div class="step"><i>3</i><h3>KYC with the lender</h3><p>PAN, Aadhaar and bank statement are uploaded on the lender's own app or site.</p></div>
+      <div class="step"><i>4</i><h3>Get funds</h3><p>After the lender approves, money goes straight to your bank account.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="emi" class="sec alt">
+  <div class="wrap emi-grid">
+    <div class="card">
+      <h2 class="h2 left">EMI calculator</h2>
+      <label class="rng">Loan amount <b id="vA"></b><input type="range" id="rA" step="10000"></label>
+      <label class="rng">Interest rate <b id="vR"></b><input type="range" id="rR" step="0.25"></label>
+      <label class="rng">Tenure <b id="vT"></b><input type="range" id="rT" step="1"></label>
+    </div>
+    <div class="card emi-out">
+      <span class="muted">Monthly EMI</span>
+      <div class="big" id="emiOut">—</div>
+      <div class="split"><span>Total interest</span><b id="intOut"></b></div>
+      <div class="split"><span>Total payable</span><b id="totOut"></b></div>
+      <p class="tiny">Indicative only. Your final rate depends on the lender's credit assessment.</p>
+      <a class="btn btn-block" href="#apply">Check my eligibility</a>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <h2 class="h2">Our lending partners</h2>
+    <p class="center muted">Loans are sanctioned and disbursed only by these RBI-regulated entities. <span data-k="brand"></span> acts as their <span data-k="role"></span>.</p>
+    <div class="lenders" id="lenders"></div>
+  </div>
+</section>
+
+<section id="faq" class="sec alt">
+  <div class="wrap narrow">
+    <h2 class="h2">FAQs</h2>
+    <details><summary>Who will give me the loan?</summary><p>One of the partner lenders listed above. We help you apply; the lender decides approval, rate and amount.</p></details>
+    <details><summary>Are there any charges?</summary><p>The lender charges a processing fee of <span data-k="processingFee"></span>. It is shown in your Key Fact Statement before you sign. Nothing is paid upfront.</p></details>
+    <details><summary>Someone asked me to pay a fee to release my loan. What do I do?</summary><p>Do not pay. Neither we nor our lenders ever ask for money before disbursal. Report it at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a> or call 1930.</p></details>
+    <details><summary>What documents are needed?</summary><p>PAN card, Aadhaar, last 3 months' bank statement, and salary slips (salaried) or ITR (self-employed).</p></details>
+    <details><summary>Will checking eligibility affect my CIBIL score?</summary><p>No. A lender runs a credit check only when you formally apply with them, and only with your consent.</p></details>
+  </div>
+</section>
+
+<footer id="contact" class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <a class="logo light" href="#"><span class="logo-mark">₹</span><span data-k="brand"></span></a>
+      <p data-k="tagline"></p>
+      <p><span data-k="companyName"></span><br><span data-k="cin"></span></p>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <p>📞 <a data-k="phone" data-href="tel"></a><br>✉️ <a data-k="email" data-href="mailto"></a><br>🕘 <span data-k="hours"></span></p>
+      <p data-k="address"></p>
+    </div>
+    <div id="legal">
+      <h4>Important</h4>
+      <p class="tiny"><span data-k="brand"></span> is a <span data-k="role"></span> and is not a bank or NBFC. Loan approval, interest rate and terms are decided solely by the partner lender. We do not collect any payment from customers. Grievances: write to <span data-k="email"></span>.</p>
+    </div>
+  </div>
+  <div class="wrap copy">© <span id="yr"></span> <span data-k="companyName"></span>. All rights reserved.</div>
+</footer>
+
+<a class="wa" id="wa" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
+
+<div class="modal" id="done" hidden>
+  <div class="card">
+    <h2>Thank you, <span id="dName"></span>!</h2>
+    <p>Our advisor will call you shortly on <b id="dPhone"></b>.</p>
+    <p class="tiny">Remember: we will never ask you to pay anything to get your loan.</p>
+    <button class="btn" onclick="document.getElementById('done').hidden=true">Close</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

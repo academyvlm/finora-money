@@ -1,36 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Finora Money – Personal Loan website
 
-## Getting Started
+Next.js 16 (App Router, Cache Components) · React 19 · TypeScript · Tailwind CSS v4
 
-First, run the development server:
-
+## Run
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # set NEXT_PUBLIC_SITE_URL and (optionally) LEAD_ENDPOINT
+npm run dev                  # http://localhost:3000
+npm run build && npm start   # production
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Edit client details
+Everything (brand, phone, WhatsApp, lenders, rates, legal identity) lives in `src/config/site.ts`.
+FAQs: `src/content/faqs.ts`. Legal pages: `src/app/privacy-policy`, `terms`, `grievance-redressal`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Leads
+- `LEAD_ENDPOINT` set → form posts JSON to it **from the server** (Server Action, URL never exposed).
+- Not set → lead opens in WhatsApp to `SITE.whatsapp`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## SEO built in
+Static prerendered pages, per-page title/description/canonical, Open Graph image (`/opengraph-image`),
+JSON-LD (FinancialService, LoanOrCredit, FAQPage, WebApplication), `sitemap.xml`, `robots.txt`,
+web manifest, self-hosted Poppins font (no layout shift), security headers.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Old static site is kept in `legacy/`.
