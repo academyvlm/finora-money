@@ -2,8 +2,8 @@
 
 import { usePathname } from "next/navigation";
 
-/** Renders its children everywhere except the internal /admin pages. */
-export function HideOnAdmin({ children }: { children: React.ReactNode }) {
+/** Renders its children everywhere except the internal /admin pages (and any `alsoHide` paths). */
+export function HideOnAdmin({ children, alsoHide = [] }: { children: React.ReactNode; alsoHide?: string[] }) {
   const path = usePathname();
-  return path === "/admin" || path.startsWith("/admin/") ? null : children;
+  return path === "/admin" || path.startsWith("/admin/") || alsoHide.includes(path) ? null : children;
 }

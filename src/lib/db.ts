@@ -151,6 +151,20 @@ function open() {
 
     -- Unfinished application forms, saved after each step so a returning customer continues where they stopped.
     -- Deleted when the application is paid and submitted.
+    -- Live selfie (taken during the application) and KYC documents uploaded from the dashboard.
+    -- One file per customer per kind; uploading again replaces it.
+    CREATE TABLE IF NOT EXISTS documents (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      phone      TEXT NOT NULL,
+      kind       TEXT NOT NULL,
+      file_name  TEXT NOT NULL,
+      mime       TEXT NOT NULL,
+      size       INTEGER NOT NULL,
+      data       BLOB NOT NULL,
+      created_at INTEGER NOT NULL,
+      UNIQUE (phone, kind)
+    );
+
     CREATE TABLE IF NOT EXISTS drafts (
       phone      TEXT PRIMARY KEY,
       data       TEXT NOT NULL,

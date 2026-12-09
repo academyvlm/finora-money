@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { emi, inr, inrShort } from "@/lib/format";
+import { OFFER_RATE, TENURES, TENURE_TEXT } from "@/lib/offer";
 import { ArrowRight } from "./icons";
 import { useSite } from "./SiteProvider";
 
@@ -65,7 +66,7 @@ function Control(props: {
 export function EmiCalculator() {
   const site = useSite();
   const [amount, setAmount] = useState(3_00_000);
-  const [rate, setRate] = useState(14);
+  const rate = OFFER_RATE; // the same fixed rate as the loan offer on /apply
   const [tenure, setTenure] = useState(24);
 
   const monthly = emi(amount, rate, tenure);
@@ -78,12 +79,29 @@ export function EmiCalculator() {
       <div className="space-y-9 p-6 sm:p-9">
         <Control id="emi-amount" label="Loan amount" value={amount} min={site.minAmount} max={site.maxAmount} step={10_000}
           prefix="₹" format={(n) => n.toLocaleString("en-IN")} onChange={setAmount} />
-        <Control id="emi-rate" label="Interest rate" value={rate} min={site.minRate} max={site.maxRate} step={0.25}
-          suffix="% p.a." format={String} onChange={setRate} />
-        <Control id="emi-tenure" label="Tenure" value={tenure} min={site.minTenure} max={site.maxTenure} step={1}
-          suffix="months" format={String} onChange={(v) => setTenure(Math.round(v))} />
+        <div className="flex items-center justify-between">
+          <span className="text-[15px] font-semibold">Interest rate</span>
+          <span className="rounded-full bg-brand-50 px-3 py-1 text-[14px] font-bold text-brand-700">Fixed {rate}% p.a.</span>
+        </div>
+        <div>
+          <span className="text-[15px] font-semibold" id="emi-tenure-label">Tenure</span>
+          <div className="mt-3 grid grid-cols-3 gap-2" role="radiogroup" aria-labelledby="emi-tenure-label">
+            {TENURES.map((t) => (
+              <button
+                key={t}
+                type="button"
+                role="radio"
+                aria-checked={tenure === t}
+                onClick={() => setTenure(t)}
+                className={`h-12 rounded-xl border text-[14.5px] font-semibold transition-colors ${tenure === t ? "border-brand-600 bg-brand-600 text-white" : "border-line text-ink hover:border-ink/25"}`}
+              >
+                {t} months
+              </button>
+            ))}
+          </div>
+        </div>
         <p className="text-[13px] text-muted">
-          Up to {inrShort(site.maxAmount).replace(" L", " Lakh")} · {site.minRate}%–{site.maxRate}% p.a. · {site.minTenure}–{site.maxTenure} months
+          Up to {inrShort(site.maxAmount).replace(" L", " Lakh")} · Fixed {rate}% p.a. · {TENURE_TEXT}
         </p>
       </div>
 

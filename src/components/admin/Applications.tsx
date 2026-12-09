@@ -183,11 +183,16 @@ function AdminAppCard({
           <h2 className="mt-1.5 text-[18px] font-bold">
             {app.name} <span className="font-normal text-muted">· {inr(app.amount)} ({app.purpose})</span>
           </h2>
+          {app.tenure && app.emi ? (
+            <p className="mt-0.5 text-[13.5px] font-medium text-brand-700">
+              Offer accepted: EMI {inr(app.emi)} × {app.tenure} months at {app.rate}% · requested {inr(app.requested ?? app.amount)}
+            </p>
+          ) : null}
           <p className="mt-1 text-[13.5px] text-muted">
             +91 {app.phone} · PAN {app.pan} · {app.email}
           </p>
           <p className="mt-0.5 text-[13.5px] text-muted">
-            {app.employment} at {app.employer} · Income {inr(app.income)}/mo · {app.city} ({app.pincode})
+            {app.employment} at {app.employer} · Income {inr(app.income)}/mo{app.city ? ` · ${app.city} (${app.pincode})` : ""}
           </p>
           {(app.paymentId || app.refundId) && (
             <p className="mt-1.5 font-mono text-[12px] text-muted">
@@ -242,6 +247,73 @@ function AdminAppCard({
           )}
         </div>
       </div>
+      <AppDetails app={app} />
     </article>
+  );
+}
+
+const DOC_LABEL: Record<string, string> = { selfie: "Live photo", pan: "PAN card", aadhaar: "Aadhaar", passbook: "Bank passbook" };
+
+/** Everything the applicant filled in, plus their live photo and KYC uploads. */
+function AppDetails({ app }: { app: AdminAppRow }) {
+  const d = app.data;
+  const selfie = app.docs.find((x) => x.kind === "selfie");
+  const rows: [string, [string, string | number | undefined][]][] = [
+    ["Basic", [
+      ["DOB", d.dob], ["Gender", d.gender], ["Marital", d.marital], ["Address", d.address], ["Residence", d.residence],
+    ]],
+    ["Work & credit", [
+      ["Experience", d.experience], ["Salary mode", d.salaryMode], ["CIBIL", d.cibil],
+      ["Existing EMIs", d.existingEmi != null ? inr(d.existingEmi) : undefined],
+    ]],
+    ["Bank", [["Holder", d.accHolder], ["Account", d.accNumber], ["IFSC", d.ifsc], ["Bank", d.bankName]]],
+  ];
+  if (!d.references && !app.docs.length) return null;
+  return (
+    <details className="group mt-4">
+      <summary className="cursor-pointer text-[13.5px] font-semibold text-brand-600 select-none hover:underline">
+        Full details, references &amp; documents ({app.docs.length} file{app.docs.length === 1 ? "" : "s"})
+      </summary>
+      <div className="mt-3 grid gap-4 lg:grid-cols-[1fr_160px]">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {rows.map(([title, items]) => (
+            <dl key={title} className="rounded-lg bg-paper p-3 text-[13px]">
+              <p className="mb-1.5 font-bold">{title}</p>
+              {items.filter(([, v]) => v !== undefined && v !== "").map(([k, v]) => (
+                <div key={k} className="flex gap-2"><dt className="w-24 shrink-0 text-muted">{k}</dt><dd className="break-words">{v}</dd></div>
+              ))}
+            </dl>
+          ))}
+          {d.references && (
+            <dl className="rounded-lg bg-paper p-3 text-[13px]">
+              <p className="mb-1.5 font-bold">References</p>
+              {d.references.map((r) => (
+                <div key={r.phone} className="flex gap-2"><dt className="w-24 shrink-0 text-muted">{r.relation}</dt><dd>{r.name} · +91 {r.phone}</dd></div>
+              ))}
+            </dl>
+          )}
+          <div className="rounded-lg bg-paper p-3 text-[13px] sm:col-span-2">
+            <p className="mb-1.5 font-bold">Documents</p>
+            {app.docs.filter((x) => x.kind !== "selfie").length === 0 && <p className="text-muted">No KYC documents uploaded yet.</p>}
+            <ul className="flex flex-wrap gap-2">
+              {app.docs.filter((x) => x.kind !== "selfie").map((x) => (
+                <li key={x.id}>
+                  <a href={`/admin/documents/${x.id}`} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1 font-medium hover:border-brand-600">
+                    <Check className="size-3.5 text-ok" strokeWidth={3} /> {DOC_LABEL[x.kind] ?? x.kind}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        {selfie && (
+          <a href={`/admin/documents/${selfie.id}`} target="_blank" rel="noopener" className="block">
+            {/* eslint-disable-next-line @next/next/no-img-element -- private, admin-only file */}
+            <img src={`/admin/documents/${selfie.id}`} alt={`Live photo of ${app.name}`} className="aspect-square w-full rounded-lg object-cover ring-1 ring-line" />
+            <span className="mt-1 block text-center text-[12px] text-muted">Live photo</span>
+          </a>
+        )}
+      </div>
+    </details>
   );
 }

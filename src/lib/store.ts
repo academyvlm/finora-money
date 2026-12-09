@@ -1,7 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { db } from "./db";
-import type { Application, Complaint, Contact, Draft } from "./forms";
+import type { Application, Complaint, Contact, DocKind, Draft } from "./forms";
 
 export type AppStatus = "submitted" | "under_review" | "lender_matched" | "sanctioned" | "disbursed" | "rejected" | "withdrawn";
 export type PaymentStatus = "paid" | "refunded" | "forfeited";
@@ -105,7 +105,7 @@ export function createPaidApplication(
       `INSERT INTO applications
         (ref, phone, data, amount, fee_amount, payment_status, payment_provider, razorpay_order_id, razorpay_payment_id, paid_at)
        VALUES (?, ?, ?, ?, ?, 'paid', ?, ?, ?, datetime('now'))`,
-    ).run(ref, app.phone, JSON.stringify(app), app.amount, order.amount_paise / 100, payment.provider, payment.orderId, payment.paymentId);
+    ).run(ref, app.phone, JSON.stringify(app), app.offerAmount, order.amount_paise / 100, payment.provider, payment.orderId, payment.paymentId);
 
     db.exec("COMMIT");
     return { ok: true, ref };
@@ -127,6 +127,10 @@ export type AppRow = {
   updated_at: string;
   purpose: string;
   employment: string;
+  requested: number | null; // amount asked for, when an offer was accepted (older applications: null)
+  tenure: number | null;
+  emi: number | null;
+  rate: number | null;
   feeAmount: number;
   paymentStatus: PaymentStatus;
   paymentProvider: PaymentProvider | null;
@@ -172,6 +176,10 @@ export function applicationsFor(phone: string): AppRow[] {
       updated_at: r.updated_at,
       purpose: d.purpose,
       employment: d.employment,
+      requested: d.offerAmount ? d.amount : null,
+      tenure: d.tenure ?? null,
+      emi: d.emi ?? null,
+      rate: d.rate ?? null,
       feeAmount: r.fee_amount,
       paymentStatus: r.payment_status,
       paymentProvider: r.payment_provider,
@@ -193,6 +201,8 @@ export type AdminAppRow = AppRow & {
   city: string;
   pincode: string;
   orderId: string | null;
+  data: Partial<Application>;
+  docs: DocMeta[];
 };
 
 function mapAdminRow(r: RawAppDbRow): AdminAppRow {
@@ -206,10 +216,16 @@ function mapAdminRow(r: RawAppDbRow): AdminAppRow {
     amount: r.amount,
     purpose: d.purpose,
     employment: d.employment,
+    requested: d.offerAmount ? d.amount : null,
+    tenure: d.tenure ?? null,
+    emi: d.emi ?? null,
+    rate: d.rate ?? null,
+    data: d,
+    docs: documentsFor(r.phone),
     employer: d.employer,
     income: d.income,
-    city: d.city,
-    pincode: d.pincode,
+    city: d.city ?? "",
+    pincode: d.pincode ?? "",
     status: r.status,
     feeAmount: r.fee_amount,
     paymentStatus: r.payment_status,
@@ -476,4 +492,33 @@ export function saveDraft(phone: string, data: Draft) {
     `INSERT INTO drafts (phone, data, updated_at) VALUES (?, ?, ?)
      ON CONFLICT (phone) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`,
   ).run(phone, JSON.stringify(data), Date.now());
+}
+
+/* ───────── Customer documents (live selfie + KYC uploads) ───────── */
+
+export type DocMeta = { id: number; kind: DocKind; fileName: string; mime: string; size: number; createdAt: number };
+
+export function saveDocument(phone: string, kind: DocKind, file: { name: string; mime: string; data: Uint8Array }) {
+  db.prepare(
+    `INSERT INTO documents (phone, kind, file_name, mime, size, data, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT (phone, kind) DO UPDATE SET file_name = excluded.file_name, mime = excluded.mime, size = excluded.size,
+       data = excluded.data, created_at = excluded.created_at`,
+  ).run(phone, kind, file.name, file.mime, file.data.byteLength, file.data, Date.now());
+}
+
+export function documentsFor(phone: string): DocMeta[] {
+  return db
+    .prepare(
+      `SELECT id, kind, file_name AS fileName, mime, size, created_at AS createdAt FROM documents WHERE phone = ? ORDER BY id`,
+    )
+    .all(phone) as DocMeta[];
+}
+
+export const hasDocument = (phone: string, kind: DocKind) =>
+  !!db.prepare("SELECT 1 FROM documents WHERE phone = ? AND kind = ?").get(phone, kind);
+
+export function getDocument(id: number) {
+  return db.prepare("SELECT phone, kind, file_name AS fileName, mime, data FROM documents WHERE id = ?").get(id) as
+    | { phone: string; kind: DocKind; fileName: string; mime: string; data: Uint8Array }
+    | undefined;
 }

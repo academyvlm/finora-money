@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { PURPOSES, checkStep } from "@/lib/forms";
+import { PURPOSES, checkLoanAmount } from "@/lib/forms";
 import { FormError } from "./fields";
 import { ArrowRight, Clock, Lock, Shield, Smartphone } from "./icons";
 import { useSite } from "./SiteProvider";
@@ -13,7 +13,7 @@ const QUICK = [1_00_000, 2_00_000, 3_00_000, 5_00_000, 10_00_000, 15_00_000, 25_
 const fmt = (n: number) => n.toLocaleString("en-IN");
 const TRUST = [
   { icon: Shield, t: "RBI-regulated lenders" },
-  { icon: Clock, t: "Takes 3 minutes" },
+  { icon: Clock, t: "Instant offer" },
   { icon: Smartphone, t: "Track status online" },
 ];
 
@@ -27,7 +27,7 @@ export function ApplyStart() {
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const purpose = String(new FormData(e.currentTarget).get("purpose") ?? "");
-    const err = checkStep(0, { amount, purpose }, site);
+    const err = checkLoanAmount({ amount, purpose }, site);
     if (err) return setError(err);
     router.push(`/apply?amount=${amount.replace(/\D/g, "")}&purpose=${encodeURIComponent(purpose)}`);
   }
@@ -42,7 +42,7 @@ export function ApplyStart() {
     >
       <div className="flex items-center justify-between border-b border-line px-6 py-4 sm:px-7">
         <h2 id="start-title" className="text-[17px] font-bold">Check your eligibility</h2>
-        <span className="text-[13px] text-muted">5 quick steps</span>
+        <span className="text-[13px] text-muted">Takes 5 minutes</span>
       </div>
       <div className="flex flex-1 flex-col gap-5 px-6 pt-5 pb-6 sm:px-7">
         <div>

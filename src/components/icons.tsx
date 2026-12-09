@@ -111,3 +111,18 @@ export const ExternalLink = (p: SVGProps<SVGSVGElement>) => (
 export const Calculator = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}><rect x="4" y="2" width="16" height="20" rx="2" /><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01" /></svg>
 );
+export const Camera = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /><circle cx="12" cy="13" r="3.5" /></svg>
+);
+export const Briefcase = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20" /></svg>
+);
+export const Store = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6" /></svg>
+);
+export const Landmark = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><path d="M3 21h18M5 21V10M19 21V10M9.5 21V10M14.5 21V10M2 10l10-7 10 7z" /></svg>
+);
+export const ArrowLeft = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+);

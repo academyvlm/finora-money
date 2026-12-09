@@ -6,8 +6,9 @@ import { Alert, ArrowRight, Calculator, Check, FileText, Headset, LogOut, Phone,
 import { SITE } from "@/config/site";
 import { inr, telHref, waHref } from "@/lib/format";
 import { requireCustomer } from "@/lib/session";
-import { resumeStep } from "@/lib/forms";
-import { STATUS_FLOW, applicationsFor, getDraft, isApprovedStatus, type AppRow } from "@/lib/store";
+import { APPLY_STEPS as FORM_STEPS, DOC_KINDS, resumeStep } from "@/lib/forms";
+import { DocumentUploads } from "@/components/DocumentUploads";
+import { STATUS_FLOW, applicationsFor, documentsFor, getDraft, isApprovedStatus, type AppRow } from "@/lib/store";
 import { getSite } from "@/lib/settings";
 import { rupees } from "@/lib/fee";
 
@@ -53,7 +54,7 @@ const QUICK_LINKS = [
 ];
 
 // What a verified customer has done so far, for the "continue your application" card.
-const APPLY_STEPS = ["Mobile verified", "Loan details", "Personal details", "Work & income", "Fee & submit"];
+const APPLY_STEPS = ["Mobile verified", ...FORM_STEPS];
 
 async function Dashboard({ searchParams }: { searchParams: PageProps<"/dashboard">["searchParams"] }) {
   const site = await getSite();
@@ -64,8 +65,14 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/dashboard
   const first = customer.name?.split(" ")[0];
   const latest = apps[0];
   // Steps finished so far (mobile + saved form steps), for customers who have not submitted yet.
+  const docs = documentsFor(customer.phone);
+  const hasSelfie = docs.some((d) => d.kind === "selfie");
+  const kycDocs = docs.filter((d) => d.kind !== "selfie");
+  const kycMissing = DOC_KINDS.length - kycDocs.length;
   const draft = apps.length ? null : getDraft(customer.phone);
-  const done = draft ? resumeStep({ ...draft, name: customer.name ?? "" }, site) + 1 : 1;
+  const done = draft
+    ? resumeStep({ ...draft, name: draft.name ?? customer.name ?? "", accNumber2: draft.accNumber, selfie: hasSelfie ? "1" : "" }, site) + 1
+    : 1;
   const payOnly = done === APPLY_STEPS.length - 1;
   const active = apps.find((a) => a.status !== "rejected" && a.status !== "withdrawn" && a.status !== "disbursed");
 
@@ -130,6 +137,14 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/dashboard
         </div>
       )}
 
+      {apps.length > 0 && kycMissing > 0 && active && (
+        <a href="#documents" className="mt-6 flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-[14px] text-amber-900 hover:bg-amber-100/70">
+          <FileText className="size-5 shrink-0" />
+          <span><b>{kycMissing} document{kycMissing > 1 ? "s" : ""} pending.</b> Upload your PAN, Aadhaar and bank passbook to speed up approval.</span>
+          <ArrowRight className="ml-auto size-4 shrink-0" />
+        </a>
+      )}
+
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-5">
           <h2 className="text-[19px] font-bold">{apps.length ? "My applications" : "Your application"}</h2>
@@ -143,13 +158,13 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/dashboard
                     ? "Your details are saved. Pay the processing fee to submit your application, and an advisor will call you."
                     : done > 1
                       ? "Your answers so far are saved. Continue from where you stopped; an advisor calls you once it is submitted."
-                      : "Your mobile number is verified. Add your loan, personal and income details. It takes about 3 minutes, and an advisor calls you once it is submitted."}
+                      : "Your mobile number is verified. Add your details, take a live photo and see your instant loan offer. It takes about 5 minutes."}
                 </p>
                 <div className="mt-4 h-2 overflow-hidden rounded-full bg-line">
                   <div className="h-full rounded-full bg-brand-600" style={{ width: `${(done / APPLY_STEPS.length) * 100}%` }} />
                 </div>
               </div>
-              <ol className="grid gap-3 p-6 sm:grid-cols-5 sm:gap-2 sm:p-7">
+              <ol className="grid gap-3 p-6 sm:grid-cols-4 sm:gap-x-2 sm:gap-y-4 sm:p-7">
                 {APPLY_STEPS.map((t, i) => (
                   <li key={t} className="flex items-center gap-2.5 sm:flex-col sm:items-start">
                     <span
@@ -170,6 +185,12 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/dashboard
             </div>
           ) : (
             apps.map((a) => <AppCard key={a.ref} a={a} />)
+          )}
+          {apps.length > 0 && (
+            <DocumentUploads
+              selfie={hasSelfie}
+              docs={kycDocs.map((d) => ({ kind: d.kind, fileName: d.fileName, size: d.size, createdAt: d.createdAt }))}
+            />
           )}
         </div>
 
@@ -260,6 +281,12 @@ function AppCard({ a }: { a: AppRow }) {
         <div>
           <p className="text-[13px] text-muted">Application no. <b className="font-semibold text-ink">{a.ref}</b></p>
           <p className="mt-1 font-heading text-[24px] font-bold">{inr(a.amount)}</p>
+          {a.tenure && a.emi ? (
+            <p className="text-[13.5px] font-medium text-brand-700">
+              EMI {inr(a.emi)} × {a.tenure} months at {a.rate}% p.a.
+              {a.requested && a.requested !== a.amount ? <span className="font-normal text-muted"> · asked for {inr(a.requested)}</span> : null}
+            </p>
+          ) : null}
           <p className="text-[13.5px] text-muted">Personal loan · {a.purpose} · Applied {fmtDate(a.created_at)}</p>
         </div>
         <span

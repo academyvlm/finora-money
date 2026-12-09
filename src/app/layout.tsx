@@ -88,6 +88,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <main id="main" className="flex-1">{children}</main>
           <HideOnAdmin>
             <Footer />
+          </HideOnAdmin>
+          {/* Not on /apply: the form has its own sticky Continue button there. */}
+          <HideOnAdmin alsoHide={["/apply"]}>
             <MobileActionBar />
           </HideOnAdmin>
         </SiteProvider>

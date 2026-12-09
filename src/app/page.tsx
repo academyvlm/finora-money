@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OFFER_RATE, TENURES, TENURE_TEXT } from "@/lib/offer";
 import Image from "next/image";
 import Link from "next/link";
 import { EmiCalculator } from "@/components/EmiCalculator";
@@ -55,8 +56,8 @@ const productLd = (site: Site) => ({
   areaServed: "IN",
   currency: "INR",
   amount: { "@type": "MonetaryAmount", currency: "INR", minValue: site.minAmount, maxValue: site.maxAmount },
-  annualPercentageRate: { "@type": "QuantitativeValue", minValue: site.minRate, maxValue: site.maxRate, unitText: "PERCENT" },
-  loanTerm: { "@type": "QuantitativeValue", minValue: site.minTenure, maxValue: site.maxTenure, unitCode: "MON" },
+  annualPercentageRate: { "@type": "QuantitativeValue", minValue: OFFER_RATE, maxValue: OFFER_RATE, unitText: "PERCENT" },
+  loanTerm: { "@type": "QuantitativeValue", minValue: TENURES[0], maxValue: TENURES.at(-1), unitCode: "MON" },
 });
 
 const faqLd = (list: { q: string; a: string }[]) => ({
@@ -92,8 +93,8 @@ export default async function Home() {
 
   const FACTS: { icon: typeof Banknote; k: string; v: string; tag?: "pill" }[] = [
     { icon: Banknote, k: "Loan amount", v: `Up to ${maxLakh}` },
-    { icon: Percent, k: "Interest rate", v: `From ${site.minRate}% p.a.` },
-    { icon: Clock, k: "Tenure", v: `${site.minTenure} – ${site.maxTenure} months` },
+    { icon: Percent, k: "Interest rate", v: `Fixed ${OFFER_RATE}% p.a.` },
+    { icon: Clock, k: "Tenure", v: TENURE_TEXT },
   ];
 
   return (
@@ -160,8 +161,8 @@ export default async function Home() {
                 <p className="mt-2 text-[14.5px] text-muted">An unsecured loan for your personal needs, repaid in fixed monthly EMIs.</p>
                 <ul className="mt-5 space-y-2.5 text-[14.5px]">
                   <Tick>Loans up to {maxLakh}</Tick>
-                  <Tick>Rates from {site.minRate}% p.a.</Tick>
-                  <Tick>Tenure up to {site.maxTenure} months</Tick>
+                  <Tick>Fixed {OFFER_RATE}% p.a. interest</Tick>
+                  <Tick>EMI plans of {TENURE_TEXT}</Tick>
                   <Tick>No collateral required</Tick>
                 </ul>
                 <p className="mt-6 text-[12.5px] font-semibold tracking-wide text-muted uppercase">Use it for</p>

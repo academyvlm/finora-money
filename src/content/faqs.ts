@@ -1,4 +1,5 @@
 import type { Site } from "@/config/site";
+import { OFFER_RATE, TENURE_TEXT } from "@/lib/offer";
 
 // Plain-text answers: used both on the page and in FAQPage structured data.
 export const faqs = (site: Site): { q: string; a: string }[] => [
@@ -8,7 +9,7 @@ export const faqs = (site: Site): { q: string; a: string }[] => [
   },
   {
     q: "What is the interest rate on a personal loan?",
-    a: `Rates offered by our partner lenders range from ${site.minRate}% to ${site.maxRate}% per annum, depending on your income, credit score and repayment history.`,
+    a: `A fixed ${OFFER_RATE}% per annum (reducing balance) on every plan, with EMI plans of ${TENURE_TEXT}. How much you can borrow depends on your income, existing EMIs and credit score; you see your exact offer and EMI before paying anything.`,
   },
   {
     q: "Are there any charges?",

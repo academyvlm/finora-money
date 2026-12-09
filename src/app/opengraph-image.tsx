@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { OFFER_RATE } from "@/lib/offer";
 import { SITE } from "@/config/site";
 import { inrShort } from "@/lib/format";
 import { getSite } from "@/lib/settings";
@@ -19,7 +20,7 @@ export default async function OgImage() {
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 76, fontWeight: 700, lineHeight: 1.1 }}>Personal Loan Online</div>
           <div style={{ fontSize: 34, marginTop: 20, color: "#b3cceb" }}>
-            {`Up to ${inrShort(site.maxAmount).replace(" L", " Lakh")} · From ${site.minRate}% p.a. · RBI-registered lenders`}
+            {`Up to ${inrShort(site.maxAmount).replace(" L", " Lakh")} · Fixed ${OFFER_RATE}% p.a. · RBI-registered lenders`}
           </div>
         </div>
         <div style={{ fontSize: 28, color: "#ffffff" }}>

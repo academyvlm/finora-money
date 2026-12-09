@@ -6,7 +6,7 @@ import { after } from "next/server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { attemptAdminLogin, endAdminSession, endAllAdminSessions, isAdminSession } from "@/lib/admin";
-import { PHONE_RE, checkLead, cleanDraft, validateApplication, validateComplaint, validateContact } from "@/lib/forms";
+import { DOC_KINDS, DOC_MAX_BYTES, PHONE_RE, checkLead, cleanDraft, validateApplication, validateComplaint, validateContact } from "@/lib/forms";
 import { sendOtp, verifyOtp, type SendResult } from "@/lib/otp";
 import { feeFor } from "@/lib/fee";
 import { getSite } from "@/lib/settings";
@@ -29,6 +29,8 @@ import {
   markApplicationRefunded,
   openApplication,
   getDraft,
+  hasDocument,
+  saveDocument,
   saveDraft,
   saveMessage,
   updateApplicationStatus,
@@ -85,6 +87,52 @@ export async function saveApplicationDraft(raw: Record<string, unknown>): Promis
   saveDraft(customer.phone, cleanDraft(raw));
 }
 
+/** The live-photo step counts as done only if the server holds a selfie for this session's mobile. */
+async function withSelfie(raw: Record<string, unknown>) {
+  const c = await getCustomer();
+  return { ...raw, selfie: c && hasDocument(c.phone, "selfie") ? "1" : "" };
+}
+
+/** Checks a file's first bytes, so the declared type can't be faked. */
+function sniff(b: Uint8Array): string | null {
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "image/png";
+  if (String.fromCharCode(...b.slice(0, 4)) === "RIFF" && String.fromCharCode(...b.slice(8, 12)) === "WEBP") return "image/webp";
+  if (String.fromCharCode(...b.slice(0, 5)) === "%PDF-") return "application/pdf";
+  return null;
+}
+
+/** Live photo from the camera step: a JPEG data URL captured in the browser. */
+export async function saveSelfie(dataUrl: string): Promise<Result> {
+  const customer = await getCustomer();
+  if (!customer) return { ok: false, error: "Your session expired. Please verify your mobile number again." };
+  const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl));
+  if (!m || m[1].length > 1_000_000) return { ok: false, error: "Could not read the photo. Please try again." };
+  const data = new Uint8Array(Buffer.from(m[1], "base64"));
+  if (sniff(data) !== "image/jpeg") return { ok: false, error: "Could not read the photo. Please try again." };
+  saveDocument(customer.phone, "selfie", { name: "live-photo.jpg", mime: "image/jpeg", data });
+  return { ok: true };
+}
+
+/** KYC document upload from the dashboard (PAN, Aadhaar, bank passbook): JPG, PNG, WEBP or PDF up to 4 MB. */
+export async function uploadDocument(form: FormData): Promise<Result> {
+  const customer = await getCustomer();
+  if (!customer) return { ok: false, error: "Your session expired. Please log in again." };
+  const kind = String(form.get("kind") ?? "");
+  const doc = DOC_KINDS.find((d) => d.key === kind);
+  const file = form.get("file");
+  if (!doc) return { ok: false, error: "Unknown document type." };
+  if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Please choose a file to upload." };
+  if (file.size > DOC_MAX_BYTES) return { ok: false, error: "File is too large. Please upload a file under 4 MB." };
+  const data = new Uint8Array(await file.arrayBuffer());
+  const mime = sniff(data);
+  if (!mime) return { ok: false, error: "Please upload a JPG, PNG or PDF file." };
+  const name = file.name.replace(/[^\w. -]/g, "_").slice(0, 80) || `${doc.key}`;
+  saveDocument(customer.phone, doc.key, { name, mime, data });
+  revalidatePath("/dashboard");
+  return { ok: true };
+}
+
 export type PaymentOrderInit = {
   mode: "razorpay" | "dev";
   orderId: string;
@@ -102,9 +150,9 @@ export async function startApplicationPayment(
   code: string,
 ): Promise<Result<PaymentOrderInit>> {
   const site = await getSite();
-  const { app, error } = validateApplication(raw, site);
+  const { app, error } = validateApplication(await withSelfie(raw), site);
   if (!app) return { ok: false, error: error! };
-  const feePaise = feeFor(app.amount, site).totalPaise; // slab by loan amount, plus GST
+  const feePaise = feeFor(app.offerAmount, site).totalPaise; // slab by loan amount, plus GST
 
   // Check OTP unless this exact mobile number is already verified in the current session.
   const current = await getCustomer();
@@ -162,7 +210,7 @@ export async function completeApplicationPayment(
   raw: Record<string, unknown>,
   payment: { orderId: string; paymentId?: string; signature?: string },
 ): Promise<Result<{ ref: string }>> {
-  const { app, error } = validateApplication(raw, await getSite());
+  const { app, error } = validateApplication(await withSelfie(raw), await getSite());
   if (!app) return { ok: false, error: error! };
 
   const current = await getCustomer();
