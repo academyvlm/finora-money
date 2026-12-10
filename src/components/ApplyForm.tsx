@@ -19,9 +19,9 @@ import {
   type Draft,
 } from "@/lib/forms";
 import { inr, telHref } from "@/lib/format";
-import { CIBIL_BANDS, OFFER_RATE, chosenAmount, planFor, type OfferInput } from "@/lib/offer";
+import { CIBIL_BANDS, chosenAmount, planFor, type OfferInput } from "@/lib/offer";
 import { DevOtp, OtpField, PhoneField } from "./fields";
-import { ArrowLeft, ArrowRight, Banknote, Briefcase, Camera, Check, Headset, Landmark, Lock, Phone, Shield, Smartphone, Sparkles, Store, User, Users } from "./icons";
+import { ArrowLeft, ArrowRight, BadgeCheck, Banknote, Briefcase, Camera, Check, Headset, Landmark, Lock, Phone, Shield, Smartphone, Store, User, Users } from "./icons";
 import { OfferStep } from "./OfferStep";
 import { PaymentSuccess } from "./PaymentSuccess";
 import { SelfieCapture } from "./SelfieCapture";
@@ -39,7 +39,7 @@ const META = [
   { icon: Banknote, d: "Income, amount & CIBIL" },
   { icon: Camera, d: "Quick selfie" },
   { icon: Users, d: "Two contacts" },
-  { icon: Sparkles, d: "Amount & EMI plans" },
+  { icon: BadgeCheck, d: "Amount & EMI plans" },
   { icon: Landmark, d: "Where we send money" },
   { icon: Lock, d: "Refundable fee" },
 ];
@@ -52,7 +52,6 @@ const SUBTITLES: Record<number, string> = {
   [REFS]: "Two people who know you. Both are required.",
   [OFFER]: "Pick the repayment plan that suits you.",
   [BANK]: "Your loan is credited to this account.",
-  [PAY]: "Refunded in full once your loan is approved.",
 };
 const TITLES: Record<number, string> = {
   [BASIC]: "Basic details",
@@ -264,7 +263,7 @@ export function ApplyForm({
 
   const data = () => {
     const f = new FormData(formRef.current!);
-    return { ...Object.fromEntries(f), consent: f.get("consent") === "on" } as Record<string, unknown>;
+    return { ...Object.fromEntries(f) } as Record<string, unknown>;
   };
 
   function goTo(n: number) {
@@ -479,9 +478,11 @@ export function ApplyForm({
             })()}
             <div className="min-w-0">
               <h2 id="apply-title" className="text-[17px] leading-tight font-bold sm:text-[18.5px]">{title}</h2>
-              <p className="mt-0.5 text-[13px] text-muted">
-                {SUBTITLES[step] ?? (otpSent ? `Sent to +91 ${sentTo}` : "Start with your name and mobile number.")}
-              </p>
+              {step !== PAY && (
+                <p className="mt-0.5 text-[13px] text-muted">
+                  {SUBTITLES[step] ?? (otpSent ? `Sent to +91 ${sentTo}` : "Start with your name and mobile number.")}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -823,27 +824,12 @@ export function ApplyForm({
             <legend className="sr-only">Pay processing fee</legend>
 
             <div className="overflow-hidden rounded-xl border border-line">
-              <dl className="grid grid-cols-3 divide-x divide-line border-b border-line bg-paper/70 text-center">
-                {[
-                  { k: "Loan offer", v: inr(offer.amount) },
-                  { k: `EMI @ ${OFFER_RATE}%`, v: `${inr(offer.emi)}/mo` },
-                  { k: "Tenure", v: `${offer.tenure} months` },
-                ].map((i) => (
-                  <div key={i.k} className="px-2 py-2.5">
-                    <dt className="text-[11.5px] text-muted">{i.k}</dt>
-                    <dd className="font-heading text-[14.5px] font-bold tabular-nums">{i.v}</dd>
-                  </div>
-                ))}
-              </dl>
               <div className="px-4 pt-3 pb-3.5">
                 <h3 className="text-[14.5px] font-bold text-ink">One-Time Processing Fee</h3>
                 <dl className="mt-1.5 text-[13.5px] tabular-nums">
                   <div className="flex justify-between py-1.5">
                     <dt className="text-muted">
-                      Processing fee{" "}
-                      <span className="text-[12px]">
-                        (loan {fee.base === site.feeBelow ? "below" : "of"} {rupees(site.feeSlab)}{fee.base === site.feeBelow ? "" : " or more"})
-                      </span>
+                      Processing fee
                     </dt>
                     <dd className="font-semibold text-ink">{paise(fee.base)}</dd>
                   </div>
@@ -863,14 +849,6 @@ export function ApplyForm({
               </p>
             </div>
 
-            <label className="flex gap-2.5 text-[12px] leading-relaxed text-muted">
-              <input type="checkbox" name="consent" className="mt-[3px] size-4 shrink-0 accent-brand-600" />
-              <span>
-                I agree to pay this refundable fee (not refunded for fake, incomplete or unapproved applications), allow {site.brand} and
-                its lenders to contact me and my references about my loan, and accept the <Link href="/terms" className="link">Terms</Link> and{" "}
-                <Link href="/privacy-policy" className="link">Privacy Policy</Link>.
-              </span>
-            </label>
           </fieldset>
 
           {error && (

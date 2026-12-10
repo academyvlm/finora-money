@@ -78,6 +78,12 @@ export const House = (p: SVGProps<SVGSVGElement>) => (
 export const Cap = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}><path d="M22 10 12 5 2 10l10 5 10-5z" /><path d="M6 12v5c3 3 9 3 12 0v-5" /></svg>
 );
+export const BadgeCheck = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" /><path d="m9 12 2 2 4-4" /></svg>
+);
+export const ScanSearch = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" /><circle cx="11.5" cy="11.5" r="3.5" /><path d="m16 16-2-2" /></svg>
+);
 export const Sparkles = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" /><path d="M5 3v4M3 5h4M19 17v4M17 19h4" /></svg>
 );

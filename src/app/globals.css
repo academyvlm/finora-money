@@ -101,6 +101,11 @@ input[type="range"]:focus-visible {
   0% { transform: translate(0, 0) rotate(0); opacity: 1; }
   100% { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; }
 }
+@keyframes paper {
+  0% { transform: translate3d(0, 0, 0) rotate(0) rotateX(0); }
+  100% { transform: translate3d(var(--sway), 110vh, 0) rotate(var(--r)) rotateX(var(--flip)); }
+}
+@keyframes shine { from { transform: translateX(0) skewX(-12deg); } to { transform: translateX(400%) skewX(-12deg); } }
 @keyframes fill { from { width: 0; } to { width: 100%; } }
 
 .anim-scanline { animation: scanline 2.2s ease-in-out infinite; }
@@ -109,10 +114,12 @@ input[type="range"]:focus-visible {
 .anim-draw { stroke-dasharray: 48; stroke-dashoffset: 48; animation: draw 0.45s 0.35s ease-out forwards; }
 .anim-ripple { animation: ripple 1.6s ease-out infinite; }
 .anim-confetti { animation: confetti 1.4s cubic-bezier(0.15, 0.6, 0.35, 1) both; }
+.anim-paper { animation: paper 3s linear both; }
+.anim-shine { animation: shine 1.2s 0.4s ease-in-out 2 both; }
 .anim-fill { animation: fill var(--dur, 4s) linear both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .anim-scanline, .anim-ripple, .anim-confetti { animation: none; display: none; }
+  .anim-scanline, .anim-ripple, .anim-confetti, .anim-paper, .anim-shine { animation: none; display: none; }
   .anim-pop, .anim-fade-up, .anim-fill { animation-duration: 1ms; }
   .anim-draw { animation-duration: 1ms; animation-delay: 0s; }
 }

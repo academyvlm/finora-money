@@ -98,7 +98,7 @@ export type AmountLimits = Pick<Loan, "minAmount" | "maxAmount">;
 
 /* ───────── Saved progress (drafts) ───────── */
 
-/** Form fields kept between visits. Mobile lives on the customer record; OTP and consent are never saved. */
+/** Form fields kept between visits. Mobile lives on the customer record; OTP is never saved. */
 export const DRAFT_FIELDS = [
   "name", "pan", "dob", "gender", "email",
   "employment", "employer", "income", "experience", "salaryMode", "amount", "purpose", "cibil", "existingEmi",
@@ -217,7 +217,6 @@ export function checkStep(step: number, raw: Raw, limits: AmountLimits): string 
     }
     case 6: {
       if (!PHONE_RE.test(digits(raw, "phone"))) return "Please enter a valid 10-digit mobile number.";
-      if (!(raw.consent === true || raw.consent === "on")) return "Please accept the consent to continue.";
       return "";
     }
   }

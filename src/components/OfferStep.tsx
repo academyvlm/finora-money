@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { inr } from "@/lib/format";
 import { FOIR, OFFER_RATE, TENURES, approvedFor, planFor, type OfferInput } from "@/lib/offer";
-import { Check, FileText, Sparkles } from "./icons";
+import { Check, ScanSearch, Sparkles } from "./icons";
+import { PaperConfetti, useCountUp } from "./OfferCelebration";
 
 // Each check and how long it shows (ms): about 12 seconds in all, uneven so it feels natural.
 const CHECKS: [string, number][] = [
@@ -45,36 +46,48 @@ export function OfferStep({
 }) {
   const [ticks, setTicks] = useState(scan ? 0 : CHECKS.length);
   const scanning = ticks < CHECKS.length;
+  const [celebrate, setCelebrate] = useState(false);
+  const approved = approvedFor(input, maxAmount);
+  const eligible = approved.amount;
+  const shown = useCountUp(eligible, celebrate);
+  const root = useRef<HTMLDivElement>(null);
 
   const finished = useEffectEvent(onScanned);
   useEffect(() => {
     if (!scanning) return;
     const id = setTimeout(() => {
       setTicks((t) => t + 1);
-      if (ticks + 1 === CHECKS.length) finished();
+      if (ticks + 1 === CHECKS.length) {
+        finished();
+        // Celebrate only a fresh scan that ends in an offer.
+        if (eligible >= minAmount) setCelebrate(true);
+        // Show the offer from its top, not wherever the checklist left the scroll.
+        root.current?.closest(".apply-body")?.scrollTo({ top: 0, behavior: "smooth" });
+        root.current?.closest("form")?.scrollIntoView({ block: "start", behavior: "smooth" });
+      }
     }, CHECKS[ticks][1]);
     return () => clearTimeout(id);
-  }, [ticks, scanning]);
+  }, [ticks, scanning, eligible, minAmount]);
 
   if (scanning) {
     return (
-      <div className="py-2" aria-live="polite">
-        <div className="relative mx-auto grid size-28 place-items-center">
+      <div ref={root} aria-live="polite">
+        <div className="relative mx-auto grid size-20 place-items-center">
           <span aria-hidden className="anim-ripple absolute inset-0 rounded-full bg-brand-200" />
           <span aria-hidden className="anim-ripple absolute inset-0 rounded-full bg-brand-200 [animation-delay:0.8s]" />
-          <div className="relative grid size-24 place-items-center overflow-hidden rounded-2xl bg-brand-600 text-white shadow-lg">
-            <FileText className="size-10" />
+          <div className="relative grid size-16 place-items-center overflow-hidden rounded-2xl bg-brand-600 text-white shadow-lg">
+            <ScanSearch className="size-8" />
             <span aria-hidden className="anim-scanline absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-sky-200 to-transparent" />
           </div>
         </div>
-        <h3 className="mt-5 text-center text-[17px] font-bold">Scanning your profile…</h3>
-        <p className="text-center text-[13.5px] text-muted">Please don&apos;t close this page. This takes about 10–15 seconds.</p>
-        <div className="mx-auto mt-4 h-1.5 max-w-xs overflow-hidden rounded-full bg-line">
+        <h3 className="mt-3 text-center text-[16px] font-bold">Scanning your profile…</h3>
+        <p className="text-center text-[12.5px] text-muted">Please don&apos;t close this page. This takes about 10–15 seconds.</p>
+        <div className="mx-auto mt-3 h-1.5 max-w-sm overflow-hidden rounded-full bg-line">
           <div className="anim-fill h-full rounded-full bg-brand-600" style={{ ["--dur" as string]: `${SCAN_MS}ms` }} />
         </div>
-        <ul className="mx-auto mt-5 max-w-xs space-y-2.5">
+        <ul className="mx-auto mt-4 grid max-w-md gap-x-4 gap-y-2 sm:grid-cols-2">
           {CHECKS.map(([c], i) => (
-            <li key={c} className={`flex items-center gap-2.5 text-[14px] transition-colors ${i < ticks ? "text-ink" : i === ticks ? "font-medium text-brand-700" : "text-muted/60"}`}>
+            <li key={c} className={`flex items-center gap-2 text-[13px] transition-colors ${i < ticks ? "text-ink" : i === ticks ? "font-medium text-brand-700" : "text-muted/60"}`}>
               {i < ticks ? (
                 <span className="anim-pop grid size-5 shrink-0 place-items-center rounded-full bg-ok text-white"><Check className="size-3" strokeWidth={3.5} /></span>
               ) : i === ticks ? (
@@ -90,8 +103,6 @@ export function OfferStep({
     );
   }
 
-  const approved = approvedFor(input, maxAmount);
-  const eligible = approved.amount;
   if (eligible < minAmount) {
     return (
       <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-[14px] text-amber-900">
@@ -111,14 +122,16 @@ export function OfferStep({
   const step = limit - minAmount > 5_00_000 ? 5000 : 1000;
 
   return (
-    <div className="space-y-4">
+    <div ref={root} className="space-y-4">
+      {celebrate && <PaperConfetti />}
       {/* Approved limit */}
-      <div className="anim-fade-up relative overflow-hidden rounded-xl bg-gradient-to-br from-brand-900 to-brand-600 px-5 py-4 text-white">
+      <div className={`${celebrate ? "anim-pop" : "anim-fade-up"} relative overflow-hidden rounded-xl bg-gradient-to-br from-brand-900 to-brand-600 px-5 py-4 text-white`}>
+        {celebrate && <span aria-hidden className="anim-shine pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent" />}
         <Sparkles aria-hidden className="absolute -top-3 -right-3 size-24 text-white/10" />
         <div className="relative flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-[12.5px] text-brand-100">Congratulations{firstName ? `, ${firstName}` : ""}! Your approved loan amount</p>
-            <p className="mt-0.5 font-heading text-[30px] leading-none font-bold tabular-nums">{inr(eligible)}</p>
+            <p className="mt-0.5 font-heading text-[30px] leading-none font-bold tabular-nums" aria-label={inr(eligible)}>{inr(shown)}</p>
           </div>
           <span className="rounded-full bg-white/15 px-3 py-1 text-[12px] font-semibold ring-1 ring-white/25">Fixed {OFFER_RATE}% p.a.</span>
         </div>
