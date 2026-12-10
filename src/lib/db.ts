@@ -12,9 +12,42 @@ const file = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "fino
 
 const g = globalThis as unknown as { __csDb?: DatabaseSync };
 
+const isBusy = (e: unknown) => {
+  const code = (e as { errcode?: number }).errcode;
+  return code === 5 || code === 6; // SQLITE_BUSY, SQLITE_LOCKED
+};
+const sleep = (ms: number) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+/**
+ * `next build` runs several workers at once and each opens the database. On a fresh disk (every Render deploy)
+ * they race to switch to WAL and create the tables, and SQLite can answer "database is locked" without waiting.
+ * Setup is idempotent, so on a busy/locked error close, wait a moment and try again.
+ */
 function open() {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  const db = new DatabaseSync(file, { timeout: 10_000 });
+  for (let attempt = 1; ; attempt++) {
+    const db = new DatabaseSync(file, { timeout: 10_000 });
+    try {
+      setup(db);
+      return db;
+    } catch (e) {
+      db.close();
+      if (attempt >= 40 || !isBusy(e)) throw e;
+      sleep(50 + Math.floor(Math.random() * 150) + attempt * 25);
+    }
+  }
+}
+
+/** ADD COLUMN that tolerates another build worker having just added the same column. */
+function addColumn(db: DatabaseSync, table: string, column: string, def: string) {
+  try {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${def}`);
+  } catch (e) {
+    if (!String((e as Error).message).includes("duplicate column")) throw e;
+  }
+}
+
+function setup(db: DatabaseSync) {
   db.exec("PRAGMA busy_timeout = 10000; PRAGMA foreign_keys = ON;");
 
   const mode = (db.prepare("PRAGMA journal_mode").get() as { journal_mode: string } | undefined)?.journal_mode;
@@ -111,7 +144,7 @@ function open() {
   let migrated = false;
   for (const [name, def] of missing) {
     if (!cols.has(name)) {
-      db.exec(`ALTER TABLE applications ADD COLUMN ${name} ${def}`);
+      addColumn(db, "applications", name, def);
       migrated = true;
     }
   }
@@ -174,9 +207,7 @@ function open() {
 
   // Keep the form details with each payment order, so customers who stop at the payment step are still visible to admins.
   const orderCols = new Set((db.prepare("PRAGMA table_info(payment_orders)").all() as { name: string }[]).map((c) => c.name));
-  if (!orderCols.has("data")) db.exec("ALTER TABLE payment_orders ADD COLUMN data TEXT");
-
-  return db;
+  if (!orderCols.has("data")) addColumn(db, "payment_orders", "data", "TEXT");
 }
 
 // Reuse one connection across hot reloads in dev.
