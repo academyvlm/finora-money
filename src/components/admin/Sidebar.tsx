@@ -29,7 +29,7 @@ export function AdminSidebar({ name, email }: { name: string; email: string }) {
 
   const brand = (
     <Link href="/admin" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
-      <LogoMark className="size-8 shrink-0 text-brand-600" />
+      <LogoMark className="size-9 shrink-0" />
       <span className="font-heading text-[16px] font-bold tracking-[-0.02em] whitespace-nowrap text-ink">Finora Money</span>
       <span className="rounded-md bg-brand-50 px-1.5 py-0.5 text-[10.5px] font-semibold tracking-wide text-brand-700 uppercase">Admin</span>
     </Link>

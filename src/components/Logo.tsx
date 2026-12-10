@@ -1,25 +1,29 @@
+import Image from "next/image";
 import Link from "next/link";
 import { SITE } from "@/config/site";
+import logo from "../../public/images/logo.png";
+import logoMark from "../../public/images/logo-mark.png";
 
-/** "F" monogram with a coin dot. Drawn in SVG so it stays sharp and weighs nothing. */
+/** The "F" emblem on its own, for tight spots such as the admin sidebar. */
 export function LogoMark({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <rect width="32" height="32" rx="7" fill="currentColor" />
-      <path d="M11.5 23V9.5h9" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M11.5 16.2h6.5" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
-      <circle cx="22" cy="21.5" r="1.9" fill="#fff" opacity=".8" />
-    </svg>
-  );
+  return <Image src={logoMark} alt="" aria-hidden className={`object-contain ${className}`} sizes="64px" />;
 }
 
+/** The full Finora Money logo. `light` sits it on a white tile so it reads on dark backgrounds. */
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <Link href="/" aria-label={`${SITE.brand} home`} className="flex items-center gap-2.5">
-      <LogoMark className={`size-8 ${light ? "text-white/15" : "text-brand-600"}`} />
-      <span className={`font-heading text-[20px] font-bold tracking-[-0.02em] ${light ? "text-white" : "text-ink"}`}>
-        Finora<span className={light ? "text-brand-200" : "text-brand-500"}> Money</span>
-      </span>
+    <Link
+      href="/"
+      aria-label={`${SITE.brand} home`}
+      className={`flex shrink-0 items-center ${light ? "w-fit rounded-(--radius-ui) bg-white px-4 py-3" : ""}`}
+    >
+      <Image
+        src={logo}
+        alt={SITE.brand}
+        preload={!light}
+        sizes={light ? "120px" : "90px"}
+        className={light ? "h-20 w-auto" : "h-14 w-auto"}
+      />
     </Link>
   );
 }

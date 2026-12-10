@@ -1,17 +1,19 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const size = { width: 512, height: 512 };
 export const contentType = "image/png";
 
-export default function Icon() {
+/** Favicon / app icon: the "F" emblem from the brand logo on a white tile. */
+export default async function Icon() {
+  const mark = await readFile(join(process.cwd(), "public/images/logo-mark.png"));
+  const src = `data:image/png;base64,${mark.toString("base64")}`;
   return new ImageResponse(
     (
-      <svg width="512" height="512" viewBox="0 0 32 32">
-        <rect width="32" height="32" rx="7" fill="#0f4c8a" />
-        <path d="M11.5 23V9.5h9" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M11.5 16.2h6.5" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
-        <circle cx="22" cy="21.5" r="1.9" fill="#fff" opacity=".8" />
-      </svg>
+      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "#fff", borderRadius: 112 }}>
+        <img src={src} width={440} height={440} alt="" />
+      </div>
     ),
     size,
   );
